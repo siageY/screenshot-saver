@@ -103,41 +103,60 @@ export function RecentScreenshotsTray({
         }}
       />
 
-      {/* 평소 접혀 있는 단일 카드 버튼 헤더 */}
-      <button
-        type="button"
-        onClick={() => setIsExpanded((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-4 p-5 text-left transition hover:bg-[var(--bg-hover)]/60"
-      >
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-elevated)] text-[var(--text-primary)]">
-            <Plus className="h-5 w-5" />
+      {/* 평소 접혀 있는 단일 카드 버튼 헤더 (모바일에서는 탭 한 번에 바로 사진 선택 → 즉시 AI 자동 분석) */}
+      <div className="flex w-full items-center justify-between gap-2 p-5">
+        <button
+          type="button"
+          onClick={() => {
+            if (!fsSupported) {
+              fileInputRef.current?.click();
+            } else {
+              setIsExpanded((prev) => !prev);
+            }
+          }}
+          className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition hover:opacity-80"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#3182f6] text-white">
+            {isOrganizing ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Plus className="h-5 w-5" />
+            )}
           </span>
-          <div>
-            <p className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-              최근 스크린샷 한 번에 불러오기
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
+              {isOrganizing
+                ? "AI가 스크린샷을 자동 정리하고 있어요..."
+                : "스크린샷 선택하면 바로 AI 자동 정리"}
             </p>
-            <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
+            <p className="mt-0.5 truncate text-[13px] text-[var(--text-muted)]">
               {connectedFolderName
                 ? `연결된 폴더: ${connectedFolderName}`
-                : "갤러리 선택 · 폴더 스캔 · iOS 단축어 자동 수신"}
+                : "사진 첨부 즉시 OCR 분석 후 스마트 폴더에 저장"}
             </p>
           </div>
-        </div>
+        </button>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           {pendingItems.length > 0 && (
             <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 text-[12px] font-semibold text-[var(--text-secondary)]">
-              {pendingItems.length}장 대기
+              {pendingItems.length}장
             </span>
           )}
-          {isExpanded ? (
-            <ChevronUp className="h-4.5 w-4.5 text-[var(--text-muted)]" />
-          ) : (
-            <ChevronDown className="h-4.5 w-4.5 text-[var(--text-muted)]" />
-          )}
+          <button
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            aria-label={isExpanded ? "트레이 접기" : "트레이 펼치기"}
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          >
+            {isExpanded ? (
+              <ChevronUp className="h-4.5 w-4.5" />
+            ) : (
+              <ChevronDown className="h-4.5 w-4.5" />
+            )}
+          </button>
         </div>
-      </button>
+      </div>
 
       {/* 클릭 시 부드럽게 펼쳐지는 수평 썸네일 트레이 */}
       {isExpanded && (

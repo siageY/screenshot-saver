@@ -800,32 +800,6 @@ export function useScreenshotArchive() {
     setConnectedFolderName(null);
   }, []);
 
-  const addFilesToTray = useCallback((fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
-    const valid = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
-    if (valid.length === 0) return;
-
-    const items: PendingCapture[] = valid
-      .sort((a, b) => b.lastModified - a.lastModified)
-      .map((file) => ({
-        id: `picker-${crypto.randomUUID().slice(0, 8)}`,
-        source: "file_picker",
-        fileName: file.name,
-        mimeType: file.type || "image/png",
-        previewUrl: URL.createObjectURL(file),
-        createdAt: new Date(file.lastModified).toISOString(),
-        file,
-        status: "pending",
-      }));
-
-    setPendingCaptures((prev) => [...items, ...prev]);
-    setSelectedPendingIds((prev) => {
-      const next = new Set(prev);
-      items.forEach((item) => next.add(item.id));
-      return next;
-    });
-  }, []);
-
   const toggleSelectPending = useCallback((id: string) => {
     setSelectedPendingIds((prev) => {
       const next = new Set(prev);
@@ -1039,6 +1013,79 @@ export function useScreenshotArchive() {
       return { assignedPath: analysis.folder_path };
     },
     [askDuplicateConfirmation, folders, user?.id]
+  );
+
+  const addFilesToTray = useCallback(
+    (fileList: FileList | null) => {
+      if (!fileList || fileList.length === 0) return;
+      const valid = Array.from(fileList).filter((f) =>
+        f.type.startsWith("image/")
+      );
+      if (valid.length === 0) return;
+
+      const items: PendingCapture[] = valid
+        .sort((a, b) => b.lastModified - a.lastModified)
+        .map((file) => ({
+          id: `picker-${crypto.randomUUID().slice(0, 8)}`,
+          source: "file_picker",
+          fileName: file.name,
+          mimeType: file.type || "image/png",
+          previewUrl: URL.createObjectURL(file),
+          createdAt: new Date(file.lastModified).toISOString(),
+          file,
+          status: "analyzing",
+        }));
+
+      // 첨부 즉시 트레이 + 낙관적 스켈레톤 카드에 추가하고 병렬 AI 분석 시작
+      setPendingCaptures((prev) => [...items, ...prev]);
+      setOptimisticItems((prev) => [
+        ...items.map((t) => ({
+          id: t.id,
+          fileName: t.fileName,
+          previewUrl: t.previewUrl,
+        })),
+        ...prev,
+      ]);
+      setIsBatchOrganizing(true);
+
+      Promise.allSettled(
+        items.map(async (item) => {
+          try {
+            const { assignedPath } = await analyzeAndAddFile(
+              item.file,
+              item.fileName,
+              item.previewUrl
+            );
+            setOptimisticItems((prev) => prev.filter((o) => o.id !== item.id));
+            setPendingCaptures((prev) =>
+              prev.map((p) =>
+                p.id === item.id ? { ...p, status: "done", assignedPath } : p
+              )
+            );
+          } catch (err) {
+            setOptimisticItems((prev) => prev.filter((o) => o.id !== item.id));
+            setPendingCaptures((prev) =>
+              prev.map((p) =>
+                p.id === item.id
+                  ? {
+                      ...p,
+                      status: "error",
+                      errorMessage:
+                        err instanceof Error ? err.message : "분류 실패",
+                    }
+                  : p
+              )
+            );
+          }
+        })
+      ).finally(() => {
+        setIsBatchOrganizing(false);
+        setTimeout(() => {
+          setPendingCaptures((prev) => prev.filter((p) => p.status !== "done"));
+        }, 1200);
+      });
+    },
+    [analyzeAndAddFile]
   );
 
   const organizePendingCaptures = useCallback(
