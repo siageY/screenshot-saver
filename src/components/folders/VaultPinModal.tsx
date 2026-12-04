@@ -69,7 +69,7 @@ export function VaultPinModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xs rounded-[28px] border-[1.5px] border-[#1E293B] bg-[#FAF8F5] p-6 text-center shadow-[6px_6px_0px_#1E293B] dark:bg-[#171A21]"
+        className="w-full max-w-xs rounded-[28px] border border-white/75 bg-white/85 p-6 text-center shadow-[0_24px_50px_rgba(56,68,102,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-[#1C212E]/95"
       >
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1E293B]/20 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-[#1E293B]">

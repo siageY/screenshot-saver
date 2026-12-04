@@ -17,23 +17,28 @@ export interface BentoTileDefinition {
   fallbackEmoji: string;
   matchNames: string[];
   gridClass: string;
-  gradient: string;
+  floorBg: string;
+  rimColor: string;
   isVault?: boolean;
   isHero?: boolean;
 }
 
-const INK = "#2D2A3E";
-
+/**
+ * 첨부한 3D 매트 클레이 데스크 오거나이저 레퍼런스 컬러 팔레트
+ * - 하드한 검은 테두리 없이, 부드러운 매트 외벽(rim) + 오목한 내부 음영(recessed floor)으로 구성
+ */
 const BENTO_TILES: BentoTileDefinition[] = [
   {
     key: "shopping",
     title: "쇼핑/결제",
-    subtitle: "위시리스트 · 주문/결제 내역",
+    subtitle: "위시 · 주문내역",
     imageUrl: `${FLUENT_BASE}/Objects/Shopping%20Bags.png`,
     fallbackEmoji: "🛍️",
     matchNames: ["쇼핑/결제", "쇼핑/위시", "쇼핑"],
     gridClass: "col-span-2 sm:row-span-2",
-    gradient: "linear-gradient(135deg, #EDE9FE 0%, #D1FAE5 50%, #FCE7F3 100%)",
+    // 소프트 스카이-미스트 블루 트레이
+    floorBg: "linear-gradient(145deg, #BFD7E3 0%, #D4E6EE 55%, #E4F0F4 100%)",
+    rimColor: "#B3CEDC",
     isHero: true,
   },
   {
@@ -44,7 +49,9 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "☕",
     matchNames: ["카페"],
     gridClass: "col-span-1",
-    gradient: "linear-gradient(135deg, #D1FAE5 0%, #E0F2FE 55%, #EDE9FE 100%)",
+    // 블러시 라벤더-핑크 트레이 (레퍼런스 머그컵 칸)
+    floorBg: "linear-gradient(145deg, #DFCEDF 0%, #EBDFEA 58%, #F3EAF2 100%)",
+    rimColor: "#C8C2DF",
   },
   {
     key: "recipe",
@@ -54,7 +61,9 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "🔪",
     matchNames: ["요리/레시피", "레시피", "요리"],
     gridClass: "col-span-1",
-    gradient: "linear-gradient(135deg, #FEF9C3 0%, #D1FAE5 55%, #E0F2FE 100%)",
+    // 파스텔 말차-세이지 트레이
+    floorBg: "linear-gradient(145deg, #C7D8AA 0%, #DAE6C4 58%, #E7EED8 100%)",
+    rimColor: "#E5D2B5",
   },
   {
     key: "restaurant",
@@ -64,7 +73,9 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "🥢",
     matchNames: ["맛집", "맛집/카페"],
     gridClass: "col-span-1",
-    gradient: "linear-gradient(135deg, #FFE4D6 0%, #FCE7F3 52%, #EDE9FE 100%)",
+    // 웜 샌드-베이지 트레이 (레퍼런스 화분 칸)
+    floorBg: "linear-gradient(145deg, #D9C39E 0%, #E7D7BA 58%, #F0E4CE 100%)",
+    rimColor: "#D6C19D",
   },
   {
     key: "coupon",
@@ -74,7 +85,9 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "🎟️",
     matchNames: ["쿠폰/티켓", "쿠폰"],
     gridClass: "col-span-1",
-    gradient: "linear-gradient(135deg, #FCE7F3 0%, #FEF9C3 50%, #E0F2FE 100%)",
+    // 소프트 페리윙클-라일락 트레이
+    floorBg: "linear-gradient(145deg, #BEBBE0 0%, #D3D1EE 58%, #E4E3F6 100%)",
+    rimColor: "#B4B1DB",
   },
   {
     key: "study",
@@ -84,7 +97,9 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "✒️",
     matchNames: ["공부/인사이트", "공부", "인사이트"],
     gridClass: "col-span-1 sm:col-span-2",
-    gradient: "linear-gradient(135deg, #E0F2FE 0%, #EDE9FE 52%, #D1FAE5 100%)",
+    // 쿨 민트-화이트 트레이 (레퍼런스 우측 노트 칸)
+    floorBg: "linear-gradient(145deg, #DCE7EC 0%, #EAF1F4 58%, #F5F9FA 100%)",
+    rimColor: "#B3D8DF",
   },
   {
     key: "vault",
@@ -94,24 +109,26 @@ const BENTO_TILES: BentoTileDefinition[] = [
     fallbackEmoji: "🔒",
     matchNames: ["보안 금고", "보안금고"],
     gridClass: "col-span-1 sm:col-span-2",
-    gradient: "linear-gradient(135deg, #E2E8F0 0%, #EDE9FE 50%, #E0F2FE 100%)",
+    // 뮤티드 슬레이트-미스트 트레이
+    floorBg: "linear-gradient(145deg, #C3CDDC 0%, #D6DFEB 58%, #E7EDF4 100%)",
+    rimColor: "#A9B6CA",
     isVault: true,
   },
 ];
 
-const tileVariants: Variants = {
+const cellVariants: Variants = {
   rest: {
     y: 0,
-    boxShadow: `0 8px 0 ${INK}, 0 15px 25px rgba(45, 42, 62, 0.12)`,
+    scale: 1,
   },
   hover: {
-    y: -4,
-    boxShadow: `0 12px 0 ${INK}, 0 24px 34px rgba(45, 42, 62, 0.18)`,
-    transition: { type: "spring", stiffness: 300, damping: 18 },
+    y: -3,
+    scale: 1.015,
+    transition: { type: "spring", stiffness: 280, damping: 20 },
   },
   tap: {
-    y: 4,
-    boxShadow: `0 4px 0 ${INK}, 0 8px 14px rgba(45, 42, 62, 0.1)`,
+    y: 1,
+    scale: 0.985,
   },
 };
 
@@ -120,13 +137,13 @@ const objectVariants: Variants = {
     scale: 1,
     y: 0,
     rotate: 0,
-    filter: "drop-shadow(0px 10px 8px rgba(45,42,62,0.22))",
+    filter: "drop-shadow(0px 12px 10px rgba(52, 62, 88, 0.22))",
   },
   hover: {
     scale: 1.18,
     y: -12,
     rotate: -4,
-    filter: "drop-shadow(0px 22px 14px rgba(45,42,62,0.32))",
+    filter: "drop-shadow(0px 22px 16px rgba(52, 62, 88, 0.30))",
     transition: { type: "spring", stiffness: 300, damping: 14 },
   },
 };
@@ -147,7 +164,7 @@ function ObjectImage({
           "flex items-center justify-center leading-none",
           className
         )}
-        style={{ fontSize: "3.2rem" }}
+        style={{ fontSize: "3rem" }}
       >
         {tile.fallbackEmoji}
       </span>
@@ -207,50 +224,38 @@ export function IridescentBentoGrid({
       return;
     }
 
-    // '빨려 들어가는 줌인 포털' 연출 후 폴더 아카이브 뷰 열기
     setPortalTile(tile);
     window.setTimeout(() => {
       onSelectFolder(matchedFolder?.id ?? null, tile.title);
       setPortalTile(null);
-    }, 520);
+    }, 480);
   };
 
   return (
-    <section className="relative space-y-5">
+    <section className="relative space-y-4">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[13.5px] font-bold tracking-tight text-[var(--text-primary)]">
-          스마트 벤토 폴더
+        <span className="text-[14px] font-semibold tracking-tight text-[#252C3B]/80 dark:text-slate-200">
+          내 아카이브 트레이
         </span>
         <button
           type="button"
           onClick={onSelectAll}
-          className="rounded-full border-[1.5px] border-[#2D2A3E]/25 bg-white/75 px-3 py-1 text-[12px] font-semibold text-[#2D2A3E] backdrop-blur-sm transition hover:border-[#2D2A3E] hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-slate-200"
+          className="rounded-full bg-white/55 px-3.5 py-1 text-[12px] font-semibold text-[#3B465E] shadow-xs backdrop-blur-md transition hover:bg-white/80 dark:bg-white/10 dark:text-slate-200"
         >
           전체 보기 ({totalCount})
         </button>
       </div>
 
-      {/* 3D 공간 모형 보드: 살짝 기울어진 원근 테이블 위에 벤토 타일 배치 */}
-      <div className="bento-stage" style={{ perspective: "1400px" }}>
+      {/* 3D 소프트 매트 클레이 데스크 오거나이저 본체 */}
+      <div style={{ perspective: "1500px" }}>
         <motion.div
-          initial={{ rotateX: 18, opacity: 0, y: 18 }}
-          animate={{ rotateX: 8, opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 140, damping: 18 }}
+          initial={{ rotateX: 12, opacity: 0, y: 16 }}
+          animate={{ rotateX: 5, opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 130, damping: 20 }}
           style={{ transformStyle: "preserve-3d", transformOrigin: "50% 100%" }}
-          className="relative rounded-[30px] border-[1.5px] border-[#2D2A3E] bg-gradient-to-br from-[#FCE7F3] via-[#EDE9FE] to-[#D1FAE5] p-3.5 pb-5 shadow-[0_14px_0_#2D2A3E,0_30px_50px_rgba(45,42,62,0.18)] sm:p-5 sm:pb-6"
+          className="rounded-[30px] border border-white/75 bg-white/45 p-3 shadow-[0_28px_55px_-12px_rgba(56,68,102,0.22),0_10px_20px_-6px_rgba(56,68,102,0.12),inset_0_2px_4px_rgba(255,255,255,0.85)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] sm:p-4"
         >
-          {/* 보드 표면 모눈 패턴 */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[30px] opacity-40"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(45,42,62,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(45,42,62,0.08) 1px, transparent 1px)",
-              backgroundSize: "28px 28px",
-            }}
-          />
-
-          <div className="relative grid grid-cols-2 gap-3.5 pb-2 sm:auto-rows-[154px] sm:grid-cols-4 sm:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:auto-rows-[154px] sm:grid-cols-4 sm:gap-3">
             {BENTO_TILES.map((tile) => {
               const matched = findMatchingFolder(tile);
               const count = matched?.totalCount ?? 0;
@@ -264,29 +269,25 @@ export function IridescentBentoGrid({
                   animate="rest"
                   whileHover="hover"
                   whileTap="tap"
-                  variants={tileVariants}
+                  variants={cellVariants}
                   style={{
-                    background: tile.gradient,
-                    border: `1.5px solid ${INK}`,
+                    background: tile.floorBg,
+                    border: `4px solid ${tile.rimColor}`,
                   }}
                   className={cn(
-                    "group relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-[22px] p-4 text-left focus:outline-none sm:min-h-0",
+                    "clay-tray-cell group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-[22px] p-4 text-left focus:outline-none sm:min-h-0",
                     tile.gridClass
                   )}
                 >
-                  {/* 홀로그램 광택 */}
+                  {/* 상단 부드러운 외벽 하이라이트 */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(255,255,255,0.75),transparent_50%)]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-white/30 blur-2xl"
+                    className="pointer-events-none absolute inset-0 rounded-[18px] bg-[linear-gradient(145deg,rgba(255,255,255,0.38)_0%,transparent_42%,rgba(74,88,122,0.06)_100%)]"
                   />
 
-                  {/* 상단 개수 / 잠금 뱃지 */}
+                  {/* 상단 개수 / 잠금 필 */}
                   <div className="relative z-10 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#2D2A3E]/25 bg-white/70 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#2D2A3E] backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/65 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#3B465E] backdrop-blur-sm">
                       {tile.isVault ? (
                         <>
                           <Lock className="h-3 w-3" />
@@ -298,7 +299,7 @@ export function IridescentBentoGrid({
                     </span>
                   </div>
 
-                  {/* 3D 오브제: 호버 시 scale 1.18 / y -12 / rotate -4 스프링 팝업 */}
+                  {/* 칸 안에 놓인 3D 매트 오브제 */}
                   <motion.div
                     variants={objectVariants}
                     className={cn(
@@ -318,17 +319,17 @@ export function IridescentBentoGrid({
                     />
                   </motion.div>
 
-                  {/* 폴더명 */}
+                  {/* 폴더 라벨 */}
                   <div className="relative z-10">
                     <p
                       className={cn(
-                        "truncate font-extrabold tracking-tight text-[#2D2A3E]",
-                        tile.isHero ? "text-[18px]" : "text-[14.5px]"
+                        "truncate font-bold tracking-tight text-[#252C3B]",
+                        tile.isHero ? "text-[17px]" : "text-[14.5px]"
                       )}
                     >
                       {tile.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[11.5px] font-medium text-[#2D2A3E]/65">
+                    <p className="mt-0.5 truncate text-[11.5px] font-medium text-[#4E596D]/80">
                       {tile.subtitle}
                     </p>
                   </div>
@@ -347,26 +348,26 @@ export function IridescentBentoGrid({
             className="fixed inset-0 z-[80] flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            exit={{ opacity: 0, transition: { duration: 0.22 } }}
           >
             <motion.div
               className="absolute inset-0"
-              style={{ background: portalTile.gradient }}
-              initial={{ scale: 1, opacity: 0.4, borderRadius: "40px" }}
+              style={{ background: portalTile.floorBg }}
+              initial={{ scale: 1, opacity: 0.45, borderRadius: "36px" }}
               animate={{ scale: 1.8, opacity: 1, borderRadius: "0px" }}
-              transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
+              transition={{ duration: 0.46, ease: [0.65, 0, 0.35, 1] }}
             />
             <motion.div
               className="relative flex flex-col items-center"
-              initial={{ scale: 0.6, y: 30, opacity: 0 }}
-              animate={{ scale: 1.8, y: -10, opacity: 1 }}
-              transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
+              initial={{ scale: 0.65, y: 24, opacity: 0 }}
+              animate={{ scale: 1.75, y: -10, opacity: 1 }}
+              transition={{ duration: 0.46, ease: [0.65, 0, 0.35, 1] }}
             >
               <ObjectImage
                 tile={portalTile}
-                className="h-24 w-24 drop-shadow-[0_18px_16px_rgba(45,42,62,0.3)]"
+                className="h-24 w-24 drop-shadow-[0_18px_16px_rgba(52,62,88,0.28)]"
               />
-              <p className="mt-2 text-[15px] font-extrabold tracking-tight text-[#2D2A3E]">
+              <p className="mt-2 text-[15px] font-bold tracking-tight text-[#252C3B]">
                 {portalTile.title}
               </p>
             </motion.div>

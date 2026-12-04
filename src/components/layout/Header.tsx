@@ -25,7 +25,7 @@ export function Header({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 bg-white/25 backdrop-blur-md dark:bg-[#161A24]/60">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
         <button
           type="button"
@@ -85,7 +85,7 @@ export function Header({
           ) : (
             <Link
               href="/auth/login"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#C4B5FD]/60 bg-[#8B5CF6]/15 px-3.5 text-[13px] font-semibold text-[#6D28D9] backdrop-blur-md transition hover:bg-[#8B5CF6]/25 dark:text-violet-200"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/75 bg-white/65 px-3.5 text-[13px] font-semibold text-[#3B465E] shadow-xs backdrop-blur-md transition hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
             >
               <User className="h-3.5 w-3.5" />
               <span>로그인</span>

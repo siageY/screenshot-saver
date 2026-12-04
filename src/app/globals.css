@@ -2,36 +2,36 @@
 
 :root,
 html.light {
-  --bg-canvas: #faf8f5;
-  --bg-surface: rgba(255, 255, 255, 0.84);
-  --bg-elevated: rgba(243, 240, 236, 0.8);
-  --bg-hover: rgba(139, 92, 246, 0.06);
-  --border-subtle: rgba(139, 92, 246, 0.14);
-  --border-strong: rgba(139, 92, 246, 0.28);
-  --text-primary: #1e293b;
-  --text-secondary: #475569;
-  --text-muted: #7c8594;
-  --accent: #7c3aed;
-  --accent-soft: rgba(139, 92, 246, 0.12);
-  --success: #10b981;
-  --danger: #e11d48;
+  --bg-canvas: #d6dce6;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-elevated: rgba(244, 246, 250, 0.85);
+  --bg-hover: rgba(133, 151, 201, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.72);
+  --border-strong: rgba(120, 134, 170, 0.28);
+  --text-primary: #252c3b;
+  --text-secondary: #4e596d;
+  --text-muted: #78849a;
+  --accent: #6c7fb8;
+  --accent-soft: rgba(108, 127, 184, 0.14);
+  --success: #5ea88a;
+  --danger: #d95c72;
   color-scheme: light;
 }
 
 html.dark {
-  --bg-canvas: #12131a;
-  --bg-surface: rgba(26, 28, 38, 0.86);
-  --bg-elevated: rgba(36, 39, 54, 0.82);
-  --bg-hover: rgba(167, 139, 250, 0.1);
-  --border-subtle: rgba(196, 181, 253, 0.12);
-  --border-strong: rgba(196, 181, 253, 0.24);
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --accent: #a78bfa;
-  --accent-soft: rgba(167, 139, 250, 0.18);
-  --success: #34d399;
-  --danger: #fb7185;
+  --bg-canvas: #161a24;
+  --bg-surface: rgba(28, 33, 46, 0.82);
+  --bg-elevated: rgba(38, 44, 61, 0.85);
+  --bg-hover: rgba(154, 172, 224, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #eef2f8;
+  --text-secondary: #bcc6d9;
+  --text-muted: #8b96ad;
+  --accent: #8fa3dc;
+  --accent-soft: rgba(143, 163, 220, 0.18);
+  --success: #6bc4a2;
+  --danger: #f07187;
   color-scheme: dark;
 }
 
@@ -49,69 +49,39 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 따뜻한 한지 / 수채화지 종이 텍스처 노이즈 레이어 */
-.watercolor-paper {
-  position: relative;
-  background-color: var(--bg-canvas);
+/* 첨부 레퍼런스 기반: 페리윙클 블루 → 소프트 미스트 → 파스텔 세이지 스튜디오 배경 */
+.studio-clay-bg {
+  background-color: #d6dce6;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(221, 214, 254, 0.24), transparent 42%),
-    radial-gradient(circle at 84% 18%, rgba(167, 243, 208, 0.22), transparent 40%),
-    radial-gradient(circle at 50% 88%, rgba(254, 215, 170, 0.2), transparent 46%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
+    radial-gradient(ellipse 85% 65% at 10% 0%, #8698cb 0%, rgba(134, 152, 203, 0.45) 42%, transparent 72%),
+    radial-gradient(ellipse 75% 60% at 92% 10%, #aebbd8 0%, rgba(174, 187, 216, 0.32) 48%, transparent 75%),
+    radial-gradient(ellipse 80% 65% at 88% 95%, #c5d9c3 0%, rgba(197, 217, 195, 0.55) 45%, transparent 75%),
+    radial-gradient(ellipse 70% 55% at 12% 92%, #cad7cf 0%, rgba(202, 215, 207, 0.45) 45%, transparent 72%),
+    linear-gradient(155deg, #98a8d4 0%, #cfd6e3 38%, #dfe5e0 68%, #c9dac7 100%);
+  background-attachment: fixed;
 }
 
-html.dark .watercolor-paper {
+html.dark .studio-clay-bg {
+  background-color: #161a24;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.16), transparent 42%),
-    radial-gradient(circle at 84% 18%, rgba(52, 211, 153, 0.1), transparent 40%),
-    radial-gradient(circle at 50% 88%, rgba(192, 132, 252, 0.1), transparent 46%);
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(92, 110, 168, 0.38) 0%, transparent 65%),
+    radial-gradient(ellipse 75% 60% at 90% 95%, rgba(86, 128, 108, 0.25) 0%, transparent 68%),
+    linear-gradient(160deg, #171c29 0%, #1c2230 50%, #182120 100%);
 }
 
-/* 수채화 포도알 부드러운 부유 인터랙션 */
-.grape-bubble {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 280ms ease;
+/* 매트 클레이 오목한 트레이 칸 내부 음영 (레퍼런스의 입체 수납함 질감) */
+.clay-tray-cell {
+  box-shadow:
+    inset 6px 8px 16px rgba(68, 78, 106, 0.16),
+    inset -3px -3px 10px rgba(255, 255, 255, 0.65),
+    0 2px 6px rgba(68, 78, 106, 0.08);
 }
 
-.grape-bubble:hover {
-  transform: translateY(-4px) scale(1.04);
-}
-
-.grape-bubble:active {
-  transform: scale(0.97);
-}
-
-/* 3D 벤토 타일 클릭 줌인 전환 모션 */
-@keyframes bentoZoomOverlay {
-  0% {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-  55% {
-    opacity: 0.96;
-    transform: scale(1.04);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.18);
-  }
-}
-
-@keyframes bentoZoomObject {
-  0% {
-    transform: scale(0.75) translateY(12px);
-  }
-  100% {
-    transform: scale(1.22) translateY(-10px);
-  }
-}
-
-.bento-zoom-overlay {
-  animation: bentoZoomOverlay 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.bento-zoom-object {
-  animation: bentoZoomObject 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+html.dark .clay-tray-cell {
+  box-shadow:
+    inset 6px 8px 16px rgba(0, 0, 0, 0.32),
+    inset -2px -2px 8px rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 ::-webkit-scrollbar {
