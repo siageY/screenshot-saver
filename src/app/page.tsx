@@ -6,7 +6,7 @@ import { GalleryDietModal } from "@/components/banners/GalleryDietModal";
 import { CaptureDetailModal } from "@/components/captures/CaptureDetailModal";
 import { CaptureMasonryGrid } from "@/components/captures/CaptureMasonryGrid";
 import { CaptureSkeletonCard } from "@/components/captures/CaptureSkeletonCard";
-import { SmartFolderGrid } from "@/components/folders/SmartFolderGrid";
+import { WatercolorGrapeCluster } from "@/components/folders/WatercolorGrapeCluster";
 import { Header } from "@/components/layout/Header";
 import { RecentScreenshotsTray } from "@/components/tray/RecentScreenshotsTray";
 import { DuplicateAlertModal } from "@/components/upload/DuplicateAlertModal";
@@ -126,7 +126,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24">
+    <div className="watercolor-paper min-h-screen pb-24">
       <Header
         user={user}
         isLiveMode={isLiveMode}
@@ -136,78 +136,8 @@ export default function HomePage() {
         onResetHome={handleResetHome}
       />
 
-      <main className="mx-auto max-w-3xl space-y-6 px-5 pt-4 sm:pt-8">
-        {/* 1. 상단 히어로 영역: 큼직한 자연어 검색바 + 1줄 텍스트 리마인더 */}
-        <section className="space-y-3">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              runSemanticSearch();
-            }}
-            className="relative flex items-center"
-          >
-            <Search className="pointer-events-none absolute left-4.5 h-5 w-5 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="스크린샷 속 텍스트, 레시피 재료, 쇼핑 금액을 자연어로 검색..."
-              className="h-14 w-full rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-12 pr-24 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] shadow-xs outline-none transition focus:border-[#3182f6] focus:ring-4 focus:ring-[#3182f6]/10"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="검색어 지우기"
-                className="absolute right-[78px] rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={!searchQuery.trim() || isSemanticSearching}
-              className="absolute right-2 inline-flex h-10 items-center justify-center rounded-2xl bg-[#3182f6] px-4 text-[13px] font-semibold text-white transition hover:bg-[#2272eb] disabled:opacity-35"
-            >
-              {isSemanticSearching ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "검색"
-              )}
-            </button>
-          </form>
-
-          {/* 심플한 1줄 텍스트 리마인더 */}
-          {primaryReminder && !isSearching && (
-            <button
-              type="button"
-              onClick={() => executeFromRemind(primaryReminder.captureId)}
-              className="flex w-full items-center gap-2 px-1.5 text-left text-[13px] text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
-            >
-              <span className="shrink-0">💡</span>
-              <span className="truncate">{primaryReminder.message}</span>
-            </button>
-          )}
-        </section>
-
-        {/* 2. 최근 스크린샷 액션 바 (평소엔 깔끔한 단일 카드 버튼 → 클릭 시 펼침) */}
-        <RecentScreenshotsTray
-          items={pendingCaptures}
-          selectedIds={selectedPendingIds}
-          connectedFolderName={connectedFolderName}
-          fsSupported={fsSupported}
-          isScanning={isScanningFolder}
-          isOrganizing={isBatchOrganizing}
-          onScanFolder={scanRecentFromFolder}
-          onDisconnectFolder={disconnectSavedFolder}
-          onFilesPicked={addFilesToTray}
-          onToggleSelect={toggleSelectPending}
-          onToggleSelectAll={toggleSelectAllPending}
-          onRemoveItem={removePendingCapture}
-          onOrganize={organizePendingCaptures}
-        />
-
-        {/* 3. 스마트 폴더 그리드 OR 폴더 드릴다운 / 검색 결과 */}
+      <main className="mx-auto max-w-3xl space-y-6 px-5 pt-3 sm:pt-6">
+        {/* 중앙 메인: 거대 수채화 포도송이 클러스터 OR 폴더 드릴다운 / 검색 결과 */}
         {isSearching ? (
           <section className="space-y-4">
             <div className="flex items-center justify-between px-1">
@@ -228,6 +158,7 @@ export default function HomePage() {
 
             <CaptureMasonryGrid
               captures={filteredCaptures}
+              optimisticItems={optimisticItems}
               highlights={semanticHighlights}
               onSelectCapture={(capture) => setActiveCaptureId(capture.id)}
               onOpenUpload={() => setIsUploadOpen(true)}
@@ -235,7 +166,6 @@ export default function HomePage() {
           </section>
         ) : isDrilldown ? (
           <section className="space-y-5">
-            {/* 상단 뒤로가기 + 폴더 제목 */}
             <div className="flex items-center justify-between px-1">
               <button
                 type="button"
@@ -243,7 +173,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
               >
                 <ArrowLeft className="h-4 w-4" />
-                <span>스마트 폴더</span>
+                <span>포도송이 홈</span>
               </button>
 
               <span className="text-[13px] font-medium text-[var(--text-muted)]">
@@ -264,17 +194,16 @@ export default function HomePage() {
               </h2>
             </div>
 
-            {/* 세부 하위 폴더 칩(Chip) */}
             {activeRootNode && subFolderChips.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedFolderId(activeRootNode.id)}
                   className={cn(
-                    "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition",
+                    "rounded-full border px-3.5 py-1.5 text-[13px] font-medium backdrop-blur-md transition",
                     selectedFolderId === activeRootNode.id
-                      ? "border-[#3182f6] bg-[#3182f6] text-white"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                      ? "border-[#8B5CF6] bg-[#8B5CF6]/90 text-white"
+                      : "border-[#DDD6FE]/80 bg-white/70 text-[var(--text-secondary)] hover:bg-white dark:border-violet-400/20 dark:bg-white/5"
                   )}
                 >
                   전체 ({activeRootNode.totalCount})
@@ -285,10 +214,10 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setSelectedFolderId(chip.id)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition",
+                      "rounded-full border px-3.5 py-1.5 text-[13px] font-medium backdrop-blur-md transition",
                       selectedFolderId === chip.id
-                        ? "border-[#3182f6] bg-[#3182f6] text-white"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                        ? "border-[#8B5CF6] bg-[#8B5CF6]/90 text-white"
+                        : "border-[#DDD6FE]/80 bg-white/70 text-[var(--text-secondary)] hover:bg-white dark:border-violet-400/20 dark:bg-white/5"
                     )}
                   >
                     {chip.name} ({chip.totalCount})
@@ -306,11 +235,20 @@ export default function HomePage() {
             />
           </section>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-5">
+            {/* 거대 수채화 포도송이 클러스터 */}
+            <WatercolorGrapeCluster
+              rootFolders={folderTree}
+              totalCount={captures.length}
+              onSelectFolder={handleOpenRootFolder}
+              onSelectAll={handleOpenAllCaptures}
+            />
+
+            {/* 실시간 AI 분석 중인 낙관적 스켈레톤 카드 */}
             {optimisticItems.length > 0 && (
               <section className="space-y-3">
                 <p className="px-1 text-[13.5px] font-semibold text-[var(--text-muted)]">
-                  AI가 실시간으로 정리 중 ({optimisticItems.length}장)
+                  AI가 실시간으로 포도알에 담는 중 ({optimisticItems.length}장)
                 </p>
                 <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
                   {optimisticItems.map((item) => (
@@ -319,15 +257,76 @@ export default function HomePage() {
                 </div>
               </section>
             )}
-
-            <SmartFolderGrid
-              rootFolders={folderTree}
-              totalCount={captures.length}
-              onSelectFolder={handleOpenRootFolder}
-              onSelectAll={handleOpenAllCaptures}
-            />
           </div>
         )}
+
+        {/* 하단 라벤더-퍼플 반투명 글래스 컨트롤: 자연어 검색바 + 1줄 리마인더 + 최근 스크린샷 액션 바 */}
+        <section className="space-y-3.5 pt-1">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              runSemanticSearch();
+            }}
+            className="relative flex items-center"
+          >
+            <Search className="pointer-events-none absolute left-4.5 h-5 w-5 text-[#8B5CF6]/75" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="스크린샷 속 텍스트, 레시피 재료, 쇼핑 금액을 자연어로 검색..."
+              className="h-14 w-full rounded-[22px] border border-[#DDD6FE]/85 bg-white/75 pl-12 pr-24 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] shadow-sm shadow-violet-500/[0.04] backdrop-blur-md outline-none transition focus:border-[#8B5CF6] focus:ring-4 focus:ring-[#8B5CF6]/12 dark:border-violet-400/20 dark:bg-white/[0.06]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="검색어 지우기"
+                className="absolute right-[78px] rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!searchQuery.trim() || isSemanticSearching}
+              className="absolute right-2 inline-flex h-10 items-center justify-center rounded-2xl border border-[#C4B5FD]/60 bg-gradient-to-r from-[#8B5CF6]/85 to-[#7C3AED]/85 px-4 text-[13px] font-semibold text-white backdrop-blur-md transition hover:brightness-105 disabled:opacity-35"
+            >
+              {isSemanticSearching ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "검색"
+              )}
+            </button>
+          </form>
+
+          {primaryReminder && !isSearching && (
+            <button
+              type="button"
+              onClick={() => executeFromRemind(primaryReminder.captureId)}
+              className="flex w-full items-center gap-2 px-2 text-left text-[13px] text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
+            >
+              <span className="shrink-0">💡</span>
+              <span className="truncate">{primaryReminder.message}</span>
+            </button>
+          )}
+
+          <RecentScreenshotsTray
+            items={pendingCaptures}
+            selectedIds={selectedPendingIds}
+            connectedFolderName={connectedFolderName}
+            fsSupported={fsSupported}
+            isScanning={isScanningFolder}
+            isOrganizing={isBatchOrganizing}
+            onScanFolder={scanRecentFromFolder}
+            onDisconnectFolder={disconnectSavedFolder}
+            onFilesPicked={addFilesToTray}
+            onToggleSelect={toggleSelectPending}
+            onToggleSelectAll={toggleSelectAllPending}
+            onRemoveItem={removePendingCapture}
+            onOrganize={organizePendingCaptures}
+          />
+        </section>
       </main>
 
       <CaptureDetailModal

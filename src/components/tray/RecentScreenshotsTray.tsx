@@ -87,7 +87,7 @@ export function RecentScreenshotsTray({
   };
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all">
+    <section className="overflow-hidden rounded-[22px] border border-[#DDD6FE]/80 bg-white/70 shadow-sm shadow-violet-500/[0.04] backdrop-blur-md transition-all dark:border-violet-400/20 dark:bg-white/[0.05]">
       <input
         ref={fileInputRef}
         type="file"
@@ -116,7 +116,7 @@ export function RecentScreenshotsTray({
           }}
           className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition hover:opacity-80"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#3182f6] text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#C4B5FD]/70 bg-gradient-to-br from-[#EDE9FE]/90 to-[#DDD6FE]/80 text-[#6D28D9] shadow-xs dark:border-violet-400/30 dark:from-violet-500/30 dark:to-purple-600/30 dark:text-violet-200">
             {isOrganizing ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
@@ -224,7 +224,7 @@ export function RecentScreenshotsTray({
                   )
                 }
                 disabled={isOrganizing}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#3182f6] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#2272eb] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD]/70 bg-gradient-to-r from-[#8B5CF6]/90 to-[#7C3AED]/90 px-4 py-2 text-[13px] font-semibold text-white shadow-sm shadow-violet-500/20 backdrop-blur-md transition hover:brightness-105 disabled:opacity-50"
               >
                 {isOrganizing ? (
                   <>

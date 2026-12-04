@@ -85,7 +85,7 @@ export function Header({
           ) : (
             <Link
               href="/auth/login"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3182f6] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#2272eb]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#C4B5FD]/60 bg-[#8B5CF6]/15 px-3.5 text-[13px] font-semibold text-[#6D28D9] backdrop-blur-md transition hover:bg-[#8B5CF6]/25 dark:text-violet-200"
             >
               <User className="h-3.5 w-3.5" />
               <span>로그인</span>
