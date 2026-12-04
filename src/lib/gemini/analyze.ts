@@ -25,13 +25,12 @@ function parseJsonSafely(rawText: string): unknown {
   try {
     return JSON.parse(cleaned);
   } catch {
-    // 앞뒤 불필요한 텍스트가 섞였을 경우 첫 '{' ~ 마지막 '}' 추출 시도
     const start = cleaned.indexOf("{");
     const end = cleaned.lastIndexOf("}");
     if (start !== -1 && end > start) {
       return JSON.parse(cleaned.slice(start, end + 1));
     }
-    throw new Error("AI 응답 JSON이 중간에 잘렸습니다. 다시 시도해 주세요.");
+    throw new Error("AI 응답 JSON 파싱에 실패했습니다. 다시 시도해 주세요.");
   }
 }
 
@@ -41,9 +40,12 @@ export async function analyzeScreenshotWithGemini({
   existingFolderPaths,
 }: AnalyzeScreenshotInput): Promise<GeminiAnalysisResult> {
   const ai = getGeminiClient();
-  const model = getGeminiModel();
+  const primaryModel = getGeminiModel();
+  const candidateModels = Array.from(
+    new Set([primaryModel, "gemini-flash-latest", "gemini-3.5-flash"])
+  );
 
-  const callModel = async () => {
+  const callModel = async (model: string) => {
     const response = await ai.models.generateContent({
       model,
       contents: [
@@ -65,11 +67,7 @@ export async function analyzeScreenshotWithGemini({
         responseMimeType: "application/json",
         responseSchema: geminiResponseJsonSchema,
         temperature: 0.1,
-        // 한국어 JSON + 모델별 thinking 토큰 여유를 위해 충분한 출력 토큰 확보
         maxOutputTokens: 2048,
-        ...(model.includes("2.5-flash")
-          ? { thinkingConfig: { thinkingBudget: 0 } }
-          : {}),
       },
     });
 
@@ -82,10 +80,16 @@ export async function analyzeScreenshotWithGemini({
     return geminiAnalysisZodSchema.parse(parsedJson);
   };
 
-  // 일시적 JSON 파싱/네트워크 오류 시 1회 자동 재시도
-  try {
-    return await callModel();
-  } catch {
-    return await callModel();
+  let lastError: unknown;
+  for (const model of candidateModels) {
+    try {
+      return await callModel(model);
+    } catch (err) {
+      lastError = err;
+    }
   }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Gemini 이미지 분석에 실패했습니다.");
 }

@@ -2,6 +2,8 @@ import { GoogleGenAI } from "@google/genai";
 
 let cachedClient: GoogleGenAI | null = null;
 
+const DEPRECATED_MODELS = new Set(["gemini-2.5-flash", "gemini-2.0-flash"]);
+
 export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
@@ -20,5 +22,9 @@ export function getGeminiClient(): GoogleGenAI {
 }
 
 export function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const configured = process.env.GEMINI_MODEL?.trim();
+  if (!configured || DEPRECATED_MODELS.has(configured)) {
+    return "gemini-flash-latest";
+  }
+  return configured;
 }
