@@ -19,7 +19,9 @@ export function detectCategoryKind(folderPath: string[]): CategoryKind {
     joined.includes("카페") ||
     joined.includes("식당") ||
     joined.includes("브런치") ||
-    joined.includes("디저트")
+    joined.includes("디저트") ||
+    joined.includes("커피") ||
+    joined.includes("베이커리")
   ) {
     return "food";
   }

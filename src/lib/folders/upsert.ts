@@ -2,12 +2,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Folder, FolderDepth } from "@/types/database";
 
 const ROOT_DEFAULT_ICONS: Record<string, string> = {
-  "쇼핑/결제": "💳",
+  "쇼핑/결제": "🛍️",
   "쇼핑/위시": "🛍️",
-  "요리/레시피": "🍳",
-  "맛집/카페": "🍽️",
-  "공부/인사이트": "💡",
+  "카페": "☕",
+  "요리/레시피": "🔪",
+  "맛집": "🥢",
+  "맛집/카페": "🥢",
   "쿠폰/티켓": "🎟️",
+  "공부/인사이트": "✒️",
+  "보안 금고": "🔒",
 };
 
 function resolveIconForDepth(
