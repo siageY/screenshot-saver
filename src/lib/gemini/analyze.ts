@@ -43,7 +43,12 @@ export async function analyzeScreenshotWithGemini({
       systemInstruction: buildClassificationSystemPrompt(existingFolderPaths),
       responseMimeType: "application/json",
       responseSchema: geminiResponseJsonSchema,
-      temperature: 0.2,
+      temperature: 0.1,
+      maxOutputTokens: 512,
+      // gemini-2.5-flash 고속 응답을 위해 불필요한 thinking 토큰 비활성화
+      ...(model.includes("2.5-flash")
+        ? { thinkingConfig: { thinkingBudget: 0 } }
+        : {}),
     },
   });
 

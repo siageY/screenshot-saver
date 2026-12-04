@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, Search, X } from "lucide-react";
 import { GalleryDietModal } from "@/components/banners/GalleryDietModal";
 import { CaptureDetailModal } from "@/components/captures/CaptureDetailModal";
 import { CaptureMasonryGrid } from "@/components/captures/CaptureMasonryGrid";
+import { CaptureSkeletonCard } from "@/components/captures/CaptureSkeletonCard";
 import { SmartFolderGrid } from "@/components/folders/SmartFolderGrid";
 import { Header } from "@/components/layout/Header";
 import { RecentScreenshotsTray } from "@/components/tray/RecentScreenshotsTray";
@@ -57,6 +58,7 @@ export default function HomePage() {
     fsSupported,
     isScanningFolder,
     isBatchOrganizing,
+    optimisticItems,
     duplicatePrompt,
     remindItems,
     folderTree,
@@ -297,18 +299,34 @@ export default function HomePage() {
 
             <CaptureMasonryGrid
               captures={filteredCaptures}
+              optimisticItems={optimisticItems}
               highlights={semanticHighlights}
               onSelectCapture={(capture) => setActiveCaptureId(capture.id)}
               onOpenUpload={() => setIsUploadOpen(true)}
             />
           </section>
         ) : (
-          <SmartFolderGrid
-            rootFolders={folderTree}
-            totalCount={captures.length}
-            onSelectFolder={handleOpenRootFolder}
-            onSelectAll={handleOpenAllCaptures}
-          />
+          <div className="space-y-6">
+            {optimisticItems.length > 0 && (
+              <section className="space-y-3">
+                <p className="px-1 text-[13.5px] font-semibold text-[var(--text-muted)]">
+                  AI가 실시간으로 정리 중 ({optimisticItems.length}장)
+                </p>
+                <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+                  {optimisticItems.map((item) => (
+                    <CaptureSkeletonCard key={item.id} item={item} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <SmartFolderGrid
+              rootFolders={folderTree}
+              totalCount={captures.length}
+              onSelectFolder={handleOpenRootFolder}
+              onSelectAll={handleOpenAllCaptures}
+            />
+          </div>
         )}
       </main>
 

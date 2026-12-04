@@ -45,19 +45,18 @@ function getExtensionFromMime(mimeType: string): string {
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
-    const file = formData.get("file");
+    const originalFile = formData.get("file");
+    const aiResizedFile = formData.get("aiFile");
     const forceDuplicate = formData.get("force") === "true";
 
-    if (!(file instanceof File)) {
+    if (!(originalFile instanceof File)) {
       return NextResponse.json(
         { error: "업로드할 이미지 파일(file)이 필요합니다." },
         { status: 400 }
       );
     }
 
-    const mimeType = resolveMimeType(file);
-
-    if (file.size > MAX_FILE_SIZE_BYTES) {
+    if (originalFile.size > MAX_FILE_SIZE_BYTES) {
       return NextResponse.json(
         { error: "파일 크기는 15MB 이하만 업로드할 수 있습니다." },
         { status: 400 }
@@ -74,9 +73,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const imageBuffer = Buffer.from(arrayBuffer);
-    const imageHash = createHash("sha256").update(imageBuffer).digest("hex");
+    const originalMimeType = resolveMimeType(originalFile);
+    const originalBuffer = Buffer.from(await originalFile.arrayBuffer());
+    const imageHash = createHash("sha256").update(originalBuffer).digest("hex");
+
+    // AI 분석에는 클라이언트에서 800px/0.7 JPEG로 경량화한 aiFile 우선 사용
+    const aiFileToUse =
+      aiResizedFile instanceof File ? aiResizedFile : originalFile;
+    const aiMimeType = resolveMimeType(aiFileToUse);
+    const aiBuffer =
+      aiFileToUse === originalFile
+        ? originalBuffer
+        : Buffer.from(await aiFileToUse.arrayBuffer());
 
     if (isServerSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
@@ -92,17 +100,19 @@ export async function POST(request: Request) {
         );
       }
 
-      // 1. 기존 폴더 & 기존 캡처(중복 감지용) 조회
-      const [{ data: existingFolders, error: foldersError }, { data: existingCaptures }] =
-        await Promise.all([
-          supabase.from("folders").select("*").eq("user_id", user.id),
-          supabase
-            .from("captures")
-            .select("id, title, ocr_full_text, image_hash, folder_path, image_url, created_at")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(200),
-        ]);
+      // 1. 기존 폴더 & 중복 감지용 캡처 병렬 조회
+      const [
+        { data: existingFolders, error: foldersError },
+        { data: existingCaptures },
+      ] = await Promise.all([
+        supabase.from("folders").select("*").eq("user_id", user.id),
+        supabase
+          .from("captures")
+          .select("id, title, ocr_full_text, image_hash, folder_path, image_url, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(120),
+      ]);
 
       if (foldersError) {
         return NextResponse.json(
@@ -115,14 +125,25 @@ export async function POST(request: Request) {
         (existingFolders ?? []) as Folder[]
       );
 
-      // 2. Gemini 멀티모달 OCR + 계층 폴더 분석
-      const analysis = await analyzeScreenshotWithGemini({
-        imageBuffer,
-        mimeType,
-        existingFolderPaths,
-      });
+      // 2. Gemini 경량 이미지 분석 + Supabase Storage 원본 업로드를 동시에 병렬 실행!
+      const ext = getExtensionFromMime(originalMimeType);
+      const storagePath = `${user.id}/${randomUUID()}.${ext}`;
 
-      // 3. 중복 캡처 감지 (해시 일치 또는 OCR+제목 85% 이상 유사)
+      const [analysis, uploadResult] = await Promise.all([
+        analyzeScreenshotWithGemini({
+          imageBuffer: aiBuffer,
+          mimeType: aiMimeType,
+          existingFolderPaths,
+        }),
+        supabase.storage
+          .from("screenshots")
+          .upload(storagePath, originalBuffer, {
+            contentType: originalMimeType,
+            upsert: false,
+          }),
+      ]);
+
+      // 3. 중복 캡처 감지 (중복 취소 시 방금 올린 임시 파일은 백그라운드 정리)
       if (!forceDuplicate && existingCaptures && existingCaptures.length > 0) {
         const duplicate = findDuplicateCapture(
           {
@@ -135,6 +156,9 @@ export async function POST(request: Request) {
         );
 
         if (duplicate) {
+          if (!uploadResult.error) {
+            supabase.storage.from("screenshots").remove([storagePath]).catch(() => {});
+          }
           return NextResponse.json(
             {
               mode: "duplicate_detected",
@@ -152,38 +176,30 @@ export async function POST(request: Request) {
         }
       }
 
-      // 4. Supabase Storage 원본 업로드
-      const ext = getExtensionFromMime(mimeType);
-      const storagePath = `${user.id}/${randomUUID()}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("screenshots")
-        .upload(storagePath, imageBuffer, {
-          contentType: mimeType,
-          upsert: false,
-        });
-
-      if (uploadError) {
+      if (uploadResult.error) {
         return NextResponse.json(
-          { error: `이미지 스토리지 업로드 실패: ${uploadError.message}` },
+          { error: `이미지 스토리지 업로드 실패: ${uploadResult.error.message}` },
           { status: 500 }
         );
       }
 
-      const { data: signedUrlData } = await supabase.storage
-        .from("screenshots")
-        .createSignedUrl(storagePath, 60 * 60 * 24 * 365);
+      // 4. Signed URL 생성 + 계층형 폴더 Upsert 병렬 실행
+      const [{ data: signedUrlData }, { leafFolder, createdFolders }] =
+        await Promise.all([
+          supabase.storage
+            .from("screenshots")
+            .createSignedUrl(storagePath, 60 * 60 * 24 * 365),
+          upsertFolderPath(
+            supabase,
+            user.id,
+            analysis.folder_path,
+            analysis.folder_icon
+          ),
+        ]);
 
       const imageUrl = signedUrlData?.signedUrl ?? storagePath;
 
-      // 5. 계층형 폴더 Upsert
-      const { leafFolder, createdFolders } = await upsertFolderPath(
-        supabase,
-        user.id,
-        analysis.folder_path,
-        analysis.folder_icon
-      );
-
-      // 6. captures 테이블 저장
+      // 5. captures 테이블 저장
       const { data: capture, error: captureError } = await supabase
         .from("captures")
         .insert({
@@ -222,14 +238,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // Supabase 미설정 + Gemini만 설정된 로컬 테스트 모드
+    // Supabase 미설정 로컬 모드
     const existingPathsRaw = formData.get("existingFolderPaths");
     const existingFolderPaths: string[] =
       typeof existingPathsRaw === "string" ? JSON.parse(existingPathsRaw) : [];
 
     const analysis = await analyzeScreenshotWithGemini({
-      imageBuffer,
-      mimeType,
+      imageBuffer: aiBuffer,
+      mimeType: aiMimeType,
       existingFolderPaths,
     });
 

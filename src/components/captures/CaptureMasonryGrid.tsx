@@ -3,9 +3,14 @@
 import type { SearchHighlightInfo } from "@/hooks/useScreenshotArchive";
 import type { Capture } from "@/types/database";
 import { CaptureCard } from "./CaptureCard";
+import {
+  CaptureSkeletonCard,
+  type OptimisticCaptureItem,
+} from "./CaptureSkeletonCard";
 
 interface CaptureMasonryGridProps {
   captures: Capture[];
+  optimisticItems?: OptimisticCaptureItem[];
   highlights?: Record<string, SearchHighlightInfo>;
   onSelectCapture: (capture: Capture) => void;
   onOpenUpload: () => void;
@@ -13,11 +18,12 @@ interface CaptureMasonryGridProps {
 
 export function CaptureMasonryGrid({
   captures,
+  optimisticItems = [],
   highlights,
   onSelectCapture,
   onOpenUpload,
 }: CaptureMasonryGridProps) {
-  if (captures.length === 0) {
+  if (captures.length === 0 && optimisticItems.length === 0) {
     return (
       <div className="rounded-[20px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-14 text-center">
         <p className="text-[15px] font-semibold text-[var(--text-primary)]">
@@ -39,6 +45,9 @@ export function CaptureMasonryGrid({
 
   return (
     <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+      {optimisticItems.map((item) => (
+        <CaptureSkeletonCard key={item.id} item={item} />
+      ))}
       {captures.map((capture) => (
         <CaptureCard
           key={capture.id}

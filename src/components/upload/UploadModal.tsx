@@ -53,43 +53,50 @@ export function UploadModal({
 
     setIsProcessing(true);
 
-    for (const item of pending) {
-      setQueue((prev) =>
-        prev.map((q) =>
-          q.id === item.id
-            ? { ...q, status: "analyzing", progressMessage: "Gemini 멀티모달 분석 중..." }
-            : q
-        )
-      );
+    const pendingIds = new Set(pending.map((p) => p.id));
+    setQueue((prev) =>
+      prev.map((q) =>
+        pendingIds.has(q.id)
+          ? {
+              ...q,
+              status: "analyzing",
+              progressMessage: "경량화 및 Gemini 고속 분석 중...",
+            }
+          : q
+      )
+    );
 
-      try {
-        const result = await onAnalyzeFile(item.file, item.previewUrl);
-        setQueue((prev) =>
-          prev.map((q) =>
-            q.id === item.id
-              ? {
-                  ...q,
-                  status: "done",
-                  assignedPath: result.assignedPath,
-                }
-              : q
-          )
-        );
-      } catch (err) {
-        setQueue((prev) =>
-          prev.map((q) =>
-            q.id === item.id
-              ? {
-                  ...q,
-                  status: "error",
-                  errorMessage:
-                    err instanceof Error ? err.message : "분류에 실패했습니다.",
-                }
-              : q
-          )
-        );
-      }
-    }
+    await Promise.allSettled(
+      pending.map(async (item) => {
+        try {
+          const result = await onAnalyzeFile(item.file, item.previewUrl);
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    status: "done",
+                    assignedPath: result.assignedPath,
+                  }
+                : q
+            )
+          );
+        } catch (err) {
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    status: "error",
+                    errorMessage:
+                      err instanceof Error ? err.message : "분류에 실패했습니다.",
+                  }
+                : q
+            )
+          );
+        }
+      })
+    );
 
     setIsProcessing(false);
   };

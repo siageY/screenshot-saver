@@ -2,142 +2,101 @@ import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
 
 export const extractedDataSchema = z.object({
-  location: z.string().default(""),
-  price: z.string().default(""),
-  expiry_date: z.string().default(""),
-  keyword: z.string().default(""),
-  raw_text: z.string().default(""),
-  product_name: z.string().default(""),
-  store: z.string().default(""),
-  merchant: z.string().default(""),
-  order_number: z.string().default(""),
-  brand: z.string().default(""),
-  ingredients: z.array(z.string().trim().min(1)).default([]),
-  cooking_time: z.string().default(""),
-  cooking_steps: z.array(z.string().trim().min(1)).default([]),
+  location: z.string().optional().default(""),
+  price: z.string().optional().default(""),
+  expiry_date: z.string().optional().default(""),
+  keyword: z.string().optional().default(""),
+  product_name: z.string().optional().default(""),
+  store: z.string().optional().default(""),
+  merchant: z.string().optional().default(""),
+  order_number: z.string().optional().default(""),
+  brand: z.string().optional().default(""),
+  ingredients: z.array(z.string().trim().min(1)).optional().default([]),
+  cooking_time: z.string().optional().default(""),
+  cooking_steps: z.array(z.string().trim().min(1)).optional().default([]),
 });
 
-export const geminiAnalysisZodSchema = z.object({
-  folder_path: z
-    .array(z.string().trim().min(1))
-    .min(1)
-    .max(3)
-    .transform(
-      (arr) =>
-        arr.slice(0, 3) as
-          | [string]
-          | [string, string]
-          | [string, string, string]
-    ),
-  folder_icon: z.string().trim().min(1).default("📁"),
-  title: z.string().trim().min(1),
-  summary: z.string().trim().min(1),
-  ocr_full_text: z.string().trim().default(""),
-  extracted_data: extractedDataSchema,
-  tags: z.array(z.string().trim().min(1)).max(8).default([]),
-});
+export const geminiAnalysisZodSchema = z
+  .object({
+    folder_path: z
+      .array(z.string().trim().min(1))
+      .min(1)
+      .max(3)
+      .transform(
+        (arr) =>
+          arr.slice(0, 3) as
+            | [string]
+            | [string, string]
+            | [string, string, string]
+      ),
+    folder_icon: z.string().trim().min(1).default("📁"),
+    title: z.string().trim().min(1),
+    summary: z.string().trim().min(1),
+    search_keywords: z.string().trim().default(""),
+    extracted_data: extractedDataSchema.default({}),
+    tags: z.array(z.string().trim().min(1)).max(5).default([]),
+  })
+  .transform((data) => ({
+    folder_path: data.folder_path,
+    folder_icon: data.folder_icon,
+    title: data.title,
+    summary: data.summary,
+    // DB 호환성을 위해 간결한 search_keywords(100자 이내)를 ocr_full_text에 매핑
+    ocr_full_text: data.search_keywords,
+    extracted_data: data.extracted_data,
+    tags: data.tags,
+  }));
 
+/**
+ * 응답 토큰 수를 최소화한 고속 Structured Output 스키마
+ */
 export const geminiResponseJsonSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     folder_path: {
       type: Type.ARRAY,
-      description:
-        "2~3단계 계층형 폴더 경로 배열 (예: ['쇼핑/결제', '생필품', '쿠팡'], ['요리/레시피', '한식', '간장계란밥'])",
+      description: "2~3단계 폴더 경로 (예: ['쇼핑/결제','생필품','쿠팡'])",
       items: { type: Type.STRING },
       minItems: "2",
       maxItems: "3",
     },
     folder_icon: {
       type: Type.STRING,
-      description: "폴더 성격에 가장 잘 어울리는 이모지 1개",
+      description: "이모지 1개",
     },
     title: {
       type: Type.STRING,
-      description: "스크린샷의 핵심을 찌르는 직관적인 한국어 한 줄 제목 (30자 이내)",
+      description: "핵심 한 줄 제목 (25자 이내)",
     },
     summary: {
       type: Type.STRING,
-      description:
-        "핵심 내용을 2~3줄 이내로 압축한 한국어 요약 (쇼핑은 금액·구매처 중심, 레시피는 핵심 재료·조리 포인트 중심)",
+      description: "1~2줄 핵심 요약 (80자 이내)",
     },
-    ocr_full_text: {
+    search_keywords: {
       type: Type.STRING,
       description:
-        "이미지 내부에서 OCR로 추출한 전체 원본 텍스트 (초정밀 검색 및 중복 감지에 사용됨)",
+        "이미지 속 검색에 꼭 필요한 핵심 텍스트·상품명·재료·상호 요약 (100자 이내)",
     },
     extracted_data: {
       type: Type.OBJECT,
       properties: {
-        product_name: {
-          type: Type.STRING,
-          description: "쇼핑/결제 스크린샷의 상품명 (없으면 빈 문자열)",
-        },
-        store: {
-          type: Type.STRING,
-          description: "쇼핑몰/구매처/결제처 (예: 쿠팡, 무신사, 네이버페이)",
-        },
-        merchant: {
-          type: Type.STRING,
-          description: "결제처 또는 매장명",
-        },
-        order_number: {
-          type: Type.STRING,
-          description: "주문번호 또는 예약번호 (없으면 빈 문자열)",
-        },
-        price: {
-          type: Type.STRING,
-          description: "가격 또는 결제 금액 (예: '24,900원', 없으면 빈 문자열)",
-        },
-        brand: {
-          type: Type.STRING,
-          description: "브랜드명 (없으면 빈 문자열)",
-        },
+        store: { type: Type.STRING, description: "쇼핑몰/구매처" },
+        product_name: { type: Type.STRING, description: "상품명" },
+        price: { type: Type.STRING, description: "가격" },
         ingredients: {
           type: Type.ARRAY,
-          description: "요리/레시피 스크린샷에서 추출한 핵심 식재료 배열",
+          description: "레시피 핵심 재료 (최대 6개)",
           items: { type: Type.STRING },
         },
-        cooking_time: {
-          type: Type.STRING,
-          description: "예상 조리 시간 (예: '15분', 없으면 빈 문자열)",
-        },
-        cooking_steps: {
-          type: Type.ARRAY,
-          description: "요리/레시피의 핵심 조리 순서 배열 (최대 5단계)",
-          items: { type: Type.STRING },
-        },
-        location: {
-          type: Type.STRING,
-          description: "매장 주소, 지역명 또는 장소명 (없으면 빈 문자열)",
-        },
-        expiry_date: {
-          type: Type.STRING,
-          description: "쿠폰/티켓/이벤트 만료일 YYYY-MM-DD 형식 (없으면 빈 문자열)",
-        },
-        keyword: {
-          type: Type.STRING,
-          description: "지도/쇼핑 검색에 바로 사용할 핵심 검색 키워드",
-        },
+        cooking_time: { type: Type.STRING, description: "조리 시간" },
+        location: { type: Type.STRING, description: "매장 주소/지역" },
+        expiry_date: { type: Type.STRING, description: "만료일 YYYY-MM-DD" },
+        keyword: { type: Type.STRING, description: "지도/쇼핑 검색어" },
       },
-      required: [
-        "product_name",
-        "store",
-        "merchant",
-        "order_number",
-        "price",
-        "brand",
-        "ingredients",
-        "cooking_time",
-        "cooking_steps",
-        "location",
-        "expiry_date",
-        "keyword",
-      ],
     },
     tags: {
       type: Type.ARRAY,
-      description: "검색에 유용한 3~5개의 한국어 해시태그 (# 기호 제외)",
+      description: "핵심 해시태그 3개 (# 제외)",
       items: { type: Type.STRING },
     },
   },
@@ -146,7 +105,7 @@ export const geminiResponseJsonSchema: Schema = {
     "folder_icon",
     "title",
     "summary",
-    "ocr_full_text",
+    "search_keywords",
     "extracted_data",
     "tags",
   ],

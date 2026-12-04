@@ -30,6 +30,8 @@ import {
   computeTextFingerprint,
   findDuplicateCapture,
 } from "@/lib/utils/similarity";
+import { resizeImageForAI } from "@/lib/utils/imageResize";
+import type { OptimisticCaptureItem } from "@/components/captures/CaptureSkeletonCard";
 import type { GeminiAnalysisResult } from "@/types/ai";
 import type {
   Capture,
@@ -230,6 +232,9 @@ export function useScreenshotArchive() {
   );
   const [isScanningFolder, setIsScanningFolder] = useState(false);
   const [isBatchOrganizing, setIsBatchOrganizing] = useState(false);
+  const [optimisticItems, setOptimisticItems] = useState<
+    OptimisticCaptureItem[]
+  >([]);
   const [fsSupported, setFsSupported] = useState(false);
 
   const [duplicatePrompt, setDuplicatePrompt] =
@@ -867,9 +872,12 @@ export function useScreenshotArchive() {
 
       if (file) {
         const existingPaths = formatExistingFolderPaths(folders);
+        // 1. 클라이언트 HTML5 Canvas로 800px / JPEG 0.7 경량 이미지 생성 (원본은 Storage용으로 별도 첨부)
+        const aiResizedFile = await resizeImageForAI(file, 800, 0.7);
         const buildForm = (force = false) => {
           const fd = new FormData();
           fd.append("file", file);
+          fd.append("aiFile", aiResizedFile);
           fd.append("existingFolderPaths", JSON.stringify(existingPaths));
           if (force) fd.append("force", "true");
           return fd;
@@ -1045,67 +1053,83 @@ export function useScreenshotArchive() {
 
       setIsBatchOrganizing(true);
 
-      for (const item of targets) {
-        setPendingCaptures((prev) =>
-          prev.map((p) =>
-            p.id === item.id ? { ...p, status: "analyzing" } : p
-          )
-        );
+      // 1. 낙관적 UI: 버튼 클릭 즉시 모든 대상의 스켈레톤 로딩 카드를 화면에 먼저 표시
+      const targetIds = new Set(targets.map((t) => t.id));
+      setOptimisticItems((prev) => [
+        ...targets.map((t) => ({
+          id: t.id,
+          fileName: t.fileName,
+          previewUrl: t.previewUrl,
+        })),
+        ...prev,
+      ]);
+      setPendingCaptures((prev) =>
+        prev.map((p) =>
+          targetIds.has(p.id) ? { ...p, status: "analyzing" } : p
+        )
+      );
 
-        try {
-          let fileToSend = item.file;
-          if (
-            !fileToSend &&
-            (item.previewUrl.startsWith("http") ||
-              (item.previewUrl.startsWith("data:image/") &&
-                !item.previewUrl.startsWith("data:image/svg")))
-          ) {
-            const res = await fetch(item.previewUrl);
-            const blob = await res.blob();
-            fileToSend = new File([blob], item.fileName, {
-              type: item.mimeType,
-            });
+      // 2. 다중 이미지 병렬 처리 (Promise.allSettled): 완료되는 순서대로 즉시 개별 카드 렌더링 및 DB 반영
+      await Promise.allSettled(
+        targets.map(async (item) => {
+          try {
+            let fileToSend = item.file;
+            if (
+              !fileToSend &&
+              (item.previewUrl.startsWith("http") ||
+                (item.previewUrl.startsWith("data:image/") &&
+                  !item.previewUrl.startsWith("data:image/svg")))
+            ) {
+              const res = await fetch(item.previewUrl);
+              const blob = await res.blob();
+              fileToSend = new File([blob], item.fileName, {
+                type: item.mimeType,
+              });
+            }
+
+            const { assignedPath } = await analyzeAndAddFile(
+              fileToSend,
+              item.fileName,
+              item.previewUrl
+            );
+
+            // 완료 즉시 해당 스켈레톤 제거 & 트레이 상태 갱신
+            setOptimisticItems((prev) => prev.filter((o) => o.id !== item.id));
+            setPendingCaptures((prev) =>
+              prev.map((p) =>
+                p.id === item.id ? { ...p, status: "done", assignedPath } : p
+              )
+            );
+
+            if (item.source === "ios_shortcut" || item.source === "webhook") {
+              fetch(`/api/ingest?id=${encodeURIComponent(item.id)}`, {
+                method: "DELETE",
+              }).catch(() => {});
+            }
+          } catch (err) {
+            setOptimisticItems((prev) => prev.filter((o) => o.id !== item.id));
+            setPendingCaptures((prev) =>
+              prev.map((p) =>
+                p.id === item.id
+                  ? {
+                      ...p,
+                      status: "error",
+                      errorMessage:
+                        err instanceof Error ? err.message : "분류 실패",
+                    }
+                  : p
+              )
+            );
           }
-
-          const { assignedPath } = await analyzeAndAddFile(
-            fileToSend,
-            item.fileName,
-            item.previewUrl
-          );
-
-          setPendingCaptures((prev) =>
-            prev.map((p) =>
-              p.id === item.id ? { ...p, status: "done", assignedPath } : p
-            )
-          );
-
-          if (item.source === "ios_shortcut" || item.source === "webhook") {
-            fetch(`/api/ingest?id=${encodeURIComponent(item.id)}`, {
-              method: "DELETE",
-            }).catch(() => {});
-          }
-        } catch (err) {
-          setPendingCaptures((prev) =>
-            prev.map((p) =>
-              p.id === item.id
-                ? {
-                    ...p,
-                    status: "error",
-                    errorMessage:
-                      err instanceof Error ? err.message : "분류 실패",
-                  }
-                : p
-            )
-          );
-        }
-      }
+        })
+      );
 
       setIsBatchOrganizing(false);
 
       setTimeout(() => {
         setPendingCaptures((prev) => prev.filter((p) => p.status !== "done"));
         setSelectedPendingIds(new Set());
-      }, 1500);
+      }, 1200);
     },
     [analyzeAndAddFile, pendingCaptures, selectedPendingIds]
   );
@@ -1123,6 +1147,7 @@ export function useScreenshotArchive() {
     fsSupported,
     isScanningFolder,
     isBatchOrganizing,
+    optimisticItems,
     duplicatePrompt,
     remindItems,
     isLoadingRemind,
