@@ -242,6 +242,7 @@ export default function HomePage() {
               totalCount={captures.length}
               onSelectFolder={handleOpenRootFolder}
               onSelectAll={handleOpenAllCaptures}
+              onEmptyGrapeClick={() => setIsUploadOpen(true)}
             />
 
             {/* 실시간 AI 분석 중인 낙관적 스켈레톤 카드 */}
