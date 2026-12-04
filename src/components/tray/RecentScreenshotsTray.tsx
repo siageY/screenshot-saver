@@ -87,7 +87,7 @@ export function RecentScreenshotsTray({
   };
 
   return (
-    <section className="overflow-hidden rounded-[22px] border border-white/75 bg-white/65 shadow-[0_12px_28px_-10px_rgba(56,68,102,0.14)] backdrop-blur-xl transition-all dark:border-white/12 dark:bg-white/[0.06]">
+    <section className="overflow-hidden rounded-[26px] border border-white/65 bg-white/50 shadow-[0_14px_32px_-12px_rgba(56,68,102,0.16)] backdrop-blur-xl transition-all dark:border-white/12 dark:bg-white/[0.06]">
       <input
         ref={fileInputRef}
         type="file"

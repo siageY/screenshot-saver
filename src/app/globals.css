@@ -49,15 +49,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 첨부 레퍼런스 기반: 페리윙클 블루 → 소프트 미스트 → 파스텔 세이지 스튜디오 배경 */
+/* 첨부 레퍼런스 1:1 매칭: 좌상단 페리윙클 블루 → 중앙 소프트 미스트 → 우하단 파스텔 세이지/민트 스튜디오 캔버스 */
 .studio-clay-bg {
-  background-color: #d6dce6;
+  background-color: #c9d2df;
   background-image:
-    radial-gradient(ellipse 85% 65% at 10% 0%, #8698cb 0%, rgba(134, 152, 203, 0.45) 42%, transparent 72%),
-    radial-gradient(ellipse 75% 60% at 92% 10%, #aebbd8 0%, rgba(174, 187, 216, 0.32) 48%, transparent 75%),
-    radial-gradient(ellipse 80% 65% at 88% 95%, #c5d9c3 0%, rgba(197, 217, 195, 0.55) 45%, transparent 75%),
-    radial-gradient(ellipse 70% 55% at 12% 92%, #cad7cf 0%, rgba(202, 215, 207, 0.45) 45%, transparent 72%),
-    linear-gradient(155deg, #98a8d4 0%, #cfd6e3 38%, #dfe5e0 68%, #c9dac7 100%);
+    radial-gradient(ellipse 90% 75% at 6% 4%, #7588be 0%, rgba(117, 136, 190, 0.52) 40%, transparent 72%),
+    radial-gradient(ellipse 75% 60% at 94% 8%, #a6b4d4 0%, rgba(166, 180, 212, 0.38) 46%, transparent 74%),
+    radial-gradient(ellipse 90% 75% at 88% 96%, #bfd6bd 0%, rgba(191, 214, 189, 0.65) 45%, transparent 76%),
+    radial-gradient(ellipse 75% 60% at 10% 94%, #c7d8cd 0%, rgba(199, 216, 205, 0.5) 45%, transparent 72%),
+    linear-gradient(148deg, #889bc9 0%, #c8d1e0 40%, #dde4de 70%, #c4d7c1 100%);
   background-attachment: fixed;
 }
 

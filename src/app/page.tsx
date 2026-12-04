@@ -7,7 +7,7 @@ import { GalleryDietModal } from "@/components/banners/GalleryDietModal";
 import { CaptureDetailModal } from "@/components/captures/CaptureDetailModal";
 import { CaptureMasonryGrid } from "@/components/captures/CaptureMasonryGrid";
 import { CaptureSkeletonCard } from "@/components/captures/CaptureSkeletonCard";
-import { IridescentBentoGrid } from "@/components/folders/IridescentBentoGrid";
+import { IsometricTrayOrganizer } from "@/components/folders/IsometricTrayOrganizer";
 import { VaultPinModal } from "@/components/folders/VaultPinModal";
 import { Header } from "@/components/layout/Header";
 import { RecentScreenshotsTray } from "@/components/tray/RecentScreenshotsTray";
@@ -161,20 +161,22 @@ export default function HomePage() {
   };
 
   return (
-    <div className="studio-clay-bg min-h-screen pb-24">
+    <div className="studio-clay-bg flex min-h-screen flex-col">
       <Header
         user={user}
         isLiveMode={isLiveMode}
+        totalCount={captures.length}
         uncleanedCount={uncleanedCount}
+        onOpenAllCaptures={handleOpenAllCaptures}
         onOpenGalleryDiet={() => setIsGalleryDietOpen(true)}
         onSignOut={signOut}
         onResetHome={handleResetHome}
       />
 
-      <main className="mx-auto max-w-3xl space-y-6 px-5 pt-4 sm:pt-7">
-        {/* 1. 메인 최상단: 3D 매트 클레이 데스크 오거나이저 폴더 트레이 (또는 드릴다운 / 검색 결과) */}
+      {/* Full-bleed Studio Stage */}
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-16 pt-1 sm:px-8">
         {isSearching ? (
-          <section className="space-y-4">
+          <section className="mx-auto w-full max-w-3xl space-y-4 pt-4">
             <div className="flex items-center justify-between px-1">
               <p className="text-[14px] font-semibold text-[var(--text-primary)]">
                 검색 결과{" "}
@@ -185,7 +187,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="rounded-full bg-white/55 px-3 py-1 text-[12.5px] font-medium text-[#3B465E] backdrop-blur-md hover:bg-white/80"
               >
                 초기화
               </button>
@@ -203,17 +205,17 @@ export default function HomePage() {
           <AnimatePresence mode="wait">
             <motion.section
               key={activeRootFolderId ?? emptyTileTitle ?? "all-captures"}
-              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              exit={{ opacity: 0, scale: 0.97 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
-              className="space-y-5"
+              className="mx-auto w-full max-w-3xl space-y-5 pt-4"
             >
               <div className="flex items-center justify-between px-1">
                 <button
                   type="button"
                   onClick={handleResetHome}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/55 px-3.5 py-1.5 text-[13.5px] font-semibold text-[#252C3B] backdrop-blur-md transition hover:bg-white/85 dark:bg-white/10 dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/65 bg-white/55 px-3.5 py-1.5 text-[13px] font-semibold text-[#252C3B] backdrop-blur-md transition hover:bg-white/85 dark:border-white/10 dark:bg-white/10 dark:text-slate-200"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>트레이 홈</span>
@@ -281,18 +283,17 @@ export default function HomePage() {
             </motion.section>
           </AnimatePresence>
         ) : (
-          <div className="space-y-6">
-            <IridescentBentoGrid
+          /* Hero Centerpiece: Frameless 3D Isometric Modular Tray floating on the Studio Canvas */
+          <section className="flex flex-1 flex-col items-center justify-center py-2 sm:py-4">
+            <IsometricTrayOrganizer
               rootFolders={folderTree}
-              totalCount={captures.length}
               onSelectFolder={handleOpenRootFolder}
-              onSelectAll={handleOpenAllCaptures}
               onRequestVaultUnlock={handleRequestVaultUnlock}
             />
 
             {optimisticItems.length > 0 && (
-              <section className="space-y-3">
-                <p className="px-1 text-[13.5px] font-semibold text-[var(--text-secondary)]">
+              <div className="mt-6 w-full max-w-2xl space-y-3">
+                <p className="px-1 text-[13px] font-semibold text-[var(--text-secondary)]">
                   AI가 실시간으로 트레이에 담는 중 ({optimisticItems.length}장)
                 </p>
                 <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
@@ -300,13 +301,13 @@ export default function HomePage() {
                     <CaptureSkeletonCard key={item.id} item={item} />
                   ))}
                 </div>
-              </section>
+              </div>
             )}
-          </div>
+          </section>
         )}
 
-        {/* 2. 메인 폴더 아래: 자연어 검색바 + 1줄 리마인더 + 이미지 첨부 칸 */}
-        <section className="space-y-3.5 pt-2">
+        {/* Minimal Floating Bottom Command Dock */}
+        <section className="mx-auto mt-6 w-full max-w-2xl space-y-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -314,13 +315,13 @@ export default function HomePage() {
             }}
             className="relative flex items-center"
           >
-            <Search className="pointer-events-none absolute left-4.5 h-5 w-5 text-[#6C7FB8]" />
+            <Search className="pointer-events-none absolute left-5 h-4.5 w-4.5 text-[#6C7FB8]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="스크린샷 속 텍스트, 레시피 재료, 쇼핑 금액을 자연어로 검색..."
-              className="h-14 w-full rounded-[22px] border border-white/75 bg-white/65 pl-12 pr-24 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] shadow-[0_12px_28px_-10px_rgba(56,68,102,0.14)] backdrop-blur-xl outline-none transition focus:border-[#8597C9] focus:bg-white/85 dark:border-white/15 dark:bg-white/[0.07]"
+              placeholder="스크린샷 속 텍스트, 레시피, 금액을 자연어로 검색..."
+              className="h-13 w-full rounded-full border border-white/75 bg-white/55 pl-12 pr-24 text-[14.5px] text-[var(--text-primary)] placeholder:text-[#5B6780]/75 shadow-[0_14px_32px_-12px_rgba(56,68,102,0.18)] backdrop-blur-xl outline-none transition focus:border-white focus:bg-white/80 dark:border-white/15 dark:bg-white/[0.07] dark:placeholder:text-slate-400"
             />
             {searchQuery && (
               <button
@@ -335,7 +336,7 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={!searchQuery.trim() || isSemanticSearching}
-              className="absolute right-2 inline-flex h-10 items-center justify-center rounded-2xl bg-gradient-to-r from-[#879AC9] to-[#6C7FB8] px-4 text-[13px] font-semibold text-white shadow-xs transition hover:brightness-105 disabled:opacity-35"
+              className="absolute right-1.5 inline-flex h-10 items-center justify-center rounded-full bg-[#6C7FB8] px-4.5 text-[13px] font-semibold text-white shadow-xs transition hover:bg-[#5E71AB] disabled:opacity-35"
             >
               {isSemanticSearching ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -349,7 +350,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => executeFromRemind(primaryReminder.captureId)}
-              className="flex w-full items-center gap-2 px-2 text-left text-[13px] text-[#3B465E]/85 transition hover:text-[#252C3B] dark:text-slate-300"
+              className="flex w-full items-center justify-center gap-2 px-3 text-center text-[12.5px] font-medium text-[#37435A]/80 transition hover:text-[#232A39] dark:text-slate-300"
             >
               <span className="shrink-0">💡</span>
               <span className="truncate">{primaryReminder.message}</span>
