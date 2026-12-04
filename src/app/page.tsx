@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, Search, X } from "lucide-react";
 import { GalleryDietModal } from "@/components/banners/GalleryDietModal";
 import { CaptureDetailModal } from "@/components/captures/CaptureDetailModal";
@@ -271,7 +272,15 @@ export default function HomePage() {
             />
           </section>
         ) : isDrilldown ? (
-          <section className="space-y-5">
+          <AnimatePresence mode="wait">
+            <motion.section
+              key={activeRootFolderId ?? emptyTileTitle ?? "all-captures"}
+              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              className="space-y-5"
+            >
             <div className="flex items-center justify-between px-1">
               <button
                 type="button"
@@ -341,7 +350,8 @@ export default function HomePage() {
               onSelectCapture={(capture) => setActiveCaptureId(capture.id)}
               onOpenUpload={() => setIsUploadOpen(true)}
             />
-          </section>
+            </motion.section>
+          </AnimatePresence>
         ) : (
           <div className="space-y-6">
             {optimisticItems.length > 0 && (
