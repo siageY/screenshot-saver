@@ -81,7 +81,11 @@ export const geminiResponseJsonSchema: Schema = {
       type: Type.OBJECT,
       properties: {
         store: { type: Type.STRING, description: "쇼핑몰/구매처" },
-        product_name: { type: Type.STRING, description: "상품명" },
+        brand: { type: Type.STRING, description: "브랜드명 (예: 베베드빈, 나이키)" },
+        product_name: {
+          type: Type.STRING,
+          description: "브랜드·대상 포함 구체적 상품명 (예: 베베드빈 아기 하이체어 등쿠션 방석 세트)",
+        },
         price: { type: Type.STRING, description: "가격" },
         ingredients: {
           type: Type.ARRAY,
@@ -91,7 +95,11 @@ export const geminiResponseJsonSchema: Schema = {
         cooking_time: { type: Type.STRING, description: "조리 시간" },
         location: { type: Type.STRING, description: "매장 주소/지역" },
         expiry_date: { type: Type.STRING, description: "만료일 YYYY-MM-DD" },
-        keyword: { type: Type.STRING, description: "지도/쇼핑 검색어" },
+        keyword: {
+          type: Type.STRING,
+          description:
+            "네이버 쇼핑/지도 최저가 검색용 핵심 키워드 (반드시 브랜드명+대상(아기/여성 등)+품목명 포함)",
+        },
       },
     },
     tags: {

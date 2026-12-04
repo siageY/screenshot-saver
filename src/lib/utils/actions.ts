@@ -64,11 +64,72 @@ export function buildNaverMapUrl(capture: Capture): string {
   return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
 }
 
+const CONTEXT_HINTS: { match: string[]; token: string }[] = [
+  { match: ["육아", "아동", "유아", "아기", "베이비", "신생아", "이유식"], token: "아기" },
+  { match: ["하이체어"], token: "하이체어" },
+  { match: ["강아지", "반려견", "애견"], token: "강아지" },
+  { match: ["고양이", "반려묘"], token: "고양이" },
+  { match: ["차량", "자동차"], token: "차량용" },
+  { match: ["캠핑"], token: "캠핑" },
+];
+
 export function buildNaverShoppingUrl(capture: Capture): string {
-  const query =
-    capture.extracted_data.product_name ||
-    capture.extracted_data.keyword ||
-    [capture.extracted_data.brand, capture.title].filter(Boolean).join(" ");
+  const d = capture.extracted_data;
+  const parts: string[] = [];
+
+  const addIfMissing = (raw?: string) => {
+    const cleaned = (raw ?? "")
+      .replace(/[+]/g, " ")
+      .replace(/\bset\b/gi, "세트")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned) return;
+    const current = parts.join(" ").toLowerCase();
+    if (!current.includes(cleaned.toLowerCase())) {
+      parts.push(cleaned);
+    }
+  };
+
+  // 1. 브랜드명 최우선 포함 (없으면 3단계 폴더명이 일반 쇼핑몰이 아닐 때 활용)
+  const genericStores = new Set([
+    "쿠팡",
+    "네이버",
+    "네이버 쇼핑",
+    "무신사",
+    "29cm",
+    "지그재그",
+    "올리브영",
+    "카카오톡 선물하기",
+  ]);
+  const brand =
+    d.brand?.trim() ||
+    (capture.folder_path[2] &&
+    !genericStores.has(capture.folder_path[2].trim().toLowerCase())
+      ? capture.folder_path[2].trim()
+      : "");
+  addIfMissing(brand);
+
+  // 2. 대상/카테고리 핵심 수식어 (예: 육아/아동 -> '아기', 하이체어 -> '하이체어')
+  const contextCorpus = [
+    ...capture.folder_path,
+    ...capture.tags,
+    capture.summary,
+    capture.title,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  for (const hint of CONTEXT_HINTS) {
+    if (hint.match.some((m) => contextCorpus.includes(m))) {
+      addIfMissing(hint.token);
+    }
+  }
+
+  // 3. 핵심 상품명 / AI 검색 키워드 / 제목 결합
+  const coreProduct = d.product_name || d.keyword || capture.title;
+  addIfMissing(coreProduct);
+
+  const query = parts.join(" ").replace(/\s+/g, " ").trim() || capture.title;
   return `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(query)}`;
 }
 
