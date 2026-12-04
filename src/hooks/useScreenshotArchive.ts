@@ -846,12 +846,44 @@ export function useScreenshotArchive() {
 
       if (file) {
         const existingPaths = formatExistingFolderPaths(folders);
-        // 1. 클라이언트 HTML5 Canvas로 800px / JPEG 0.7 경량 이미지 생성 (원본은 Storage용으로 별도 첨부)
-        const aiResizedFile = await resizeImageForAI(file, 800, 0.7);
+
+        // 1. 클라이언트에서 800px JPEG 경량 이미지 생성 + Live 모드면 원본을 Supabase Storage에 직접 업로드 (Vercel 4.5MB 413 제한 우회!)
+        let uploadedStoragePath: string | null = null;
+        const [aiResizedFile] = await Promise.all([
+          resizeImageForAI(file, 800, 0.7),
+          (async () => {
+            if (!isLiveModeRef.current || !user?.id || !isSupabaseConfigured()) {
+              return;
+            }
+            try {
+              const supabase = createSupabaseBrowserClient();
+              const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+              const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+              const { error } = await supabase.storage
+                .from("screenshots")
+                .upload(path, file, {
+                  contentType: file.type || "image/png",
+                  upsert: false,
+                });
+              if (!error) {
+                uploadedStoragePath = path;
+              }
+            } catch {
+              // 직접 업로드 실패 시 아래 fallback으로 경량 파일 전송
+            }
+          })(),
+        ]);
+
+        // Storage 직접 업로드 성공 시 Vercel /api/analyze에는 ~60KB 경량 aiFile + storagePath만 전송 (HTTP 413 완전 차단)
         const buildForm = (force = false) => {
           const fd = new FormData();
-          fd.append("file", file);
-          fd.append("aiFile", aiResizedFile);
+          if (uploadedStoragePath) {
+            fd.append("aiFile", aiResizedFile);
+            fd.append("storagePath", uploadedStoragePath);
+          } else {
+            fd.append("file", file.size > 3_500_000 ? aiResizedFile : file);
+            fd.append("aiFile", aiResizedFile);
+          }
           fd.append("existingFolderPaths", JSON.stringify(existingPaths));
           if (force) fd.append("force", "true");
           return fd;

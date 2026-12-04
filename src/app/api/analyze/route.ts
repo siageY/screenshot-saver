@@ -47,16 +47,24 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const originalFile = formData.get("file");
     const aiResizedFile = formData.get("aiFile");
+    const preUploadedStoragePath = formData.get("storagePath");
     const forceDuplicate = formData.get("force") === "true";
 
-    if (!(originalFile instanceof File)) {
+    const primaryFile =
+      originalFile instanceof File
+        ? originalFile
+        : aiResizedFile instanceof File
+          ? aiResizedFile
+          : null;
+
+    if (!primaryFile) {
       return NextResponse.json(
-        { error: "업로드할 이미지 파일(file)이 필요합니다." },
+        { error: "업로드할 이미지 파일(file 또는 aiFile)이 필요합니다." },
         { status: 400 }
       );
     }
 
-    if (originalFile.size > MAX_FILE_SIZE_BYTES) {
+    if (primaryFile.size > MAX_FILE_SIZE_BYTES) {
       return NextResponse.json(
         { error: "파일 크기는 15MB 이하만 업로드할 수 있습니다." },
         { status: 400 }
@@ -73,16 +81,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const originalMimeType = resolveMimeType(originalFile);
-    const originalBuffer = Buffer.from(await originalFile.arrayBuffer());
+    const originalMimeType = resolveMimeType(primaryFile);
+    const originalBuffer = Buffer.from(await primaryFile.arrayBuffer());
     const imageHash = createHash("sha256").update(originalBuffer).digest("hex");
 
     // AI 분석에는 클라이언트에서 800px/0.7 JPEG로 경량화한 aiFile 우선 사용
     const aiFileToUse =
-      aiResizedFile instanceof File ? aiResizedFile : originalFile;
+      aiResizedFile instanceof File ? aiResizedFile : primaryFile;
     const aiMimeType = resolveMimeType(aiFileToUse);
     const aiBuffer =
-      aiFileToUse === originalFile
+      aiFileToUse === primaryFile
         ? originalBuffer
         : Buffer.from(await aiFileToUse.arrayBuffer());
 
@@ -125,9 +133,15 @@ export async function POST(request: Request) {
         (existingFolders ?? []) as Folder[]
       );
 
-      // 2. Gemini 경량 이미지 분석 + Supabase Storage 원본 업로드를 동시에 병렬 실행!
+      // 2. 클라이언트가 이미 Supabase Storage에 원본을 직접 올렸다면(storagePath) 업로드 생략!
+      const hasValidPreUpload =
+        typeof preUploadedStoragePath === "string" &&
+        preUploadedStoragePath.startsWith(`${user.id}/`);
+
       const ext = getExtensionFromMime(originalMimeType);
-      const storagePath = `${user.id}/${randomUUID()}.${ext}`;
+      const storagePath = hasValidPreUpload
+        ? preUploadedStoragePath
+        : `${user.id}/${randomUUID()}.${ext}`;
 
       const [analysis, uploadResult] = await Promise.all([
         analyzeScreenshotWithGemini({
@@ -135,12 +149,14 @@ export async function POST(request: Request) {
           mimeType: aiMimeType,
           existingFolderPaths,
         }),
-        supabase.storage
-          .from("screenshots")
-          .upload(storagePath, originalBuffer, {
-            contentType: originalMimeType,
-            upsert: false,
-          }),
+        hasValidPreUpload
+          ? Promise.resolve({ error: null })
+          : supabase.storage
+              .from("screenshots")
+              .upload(storagePath, originalBuffer, {
+                contentType: originalMimeType,
+                upsert: false,
+              }),
       ]);
 
       // 3. 중복 캡처 감지 (중복 취소 시 방금 올린 임시 파일은 백그라운드 정리)
