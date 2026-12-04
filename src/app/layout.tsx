@@ -14,8 +14,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className="dark" suppressHydrationWarning>
-      <body className="min-h-screen antialiased selection:bg-[#3182f6]/30">
+    <html lang="ko" className="light" suppressHydrationWarning>
+      <body className="min-h-screen antialiased selection:bg-[#3182f6]/15">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

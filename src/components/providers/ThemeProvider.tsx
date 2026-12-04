@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-type Theme = "dark" | "light";
+type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -19,11 +19,11 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("ss-theme") as Theme | null;
-    const initial: Theme = saved === "light" ? "light" : "dark";
+    const saved = window.localStorage.getItem("ss-theme-v2") as Theme | null;
+    const initial: Theme = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.classList.toggle("light", initial === "light");
     document.documentElement.classList.toggle("dark", initial === "dark");
@@ -31,8 +31,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("ss-theme", next);
+      const next: Theme = prev === "light" ? "dark" : "light";
+      window.localStorage.setItem("ss-theme-v2", next);
       document.documentElement.classList.toggle("light", next === "light");
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;

@@ -1,38 +1,38 @@
 @import "tailwindcss";
 
 :root,
-html.dark {
-  --bg-canvas: #0b0d11;
-  --bg-surface: #141820;
-  --bg-elevated: #1b212c;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text-primary: #f2f4f8;
-  --text-secondary: #9aa4b2;
-  --text-muted: #6b7684;
-  --accent: #3182f6;
-  --accent-soft: rgba(49, 130, 246, 0.14);
-  --success: #22c55e;
-  --danger: #f04452;
-  color-scheme: dark;
-}
-
 html.light {
-  --bg-canvas: #f7f8fa;
+  --bg-canvas: #f9fafb;
   --bg-surface: #ffffff;
-  --bg-elevated: #f2f4f6;
-  --bg-hover: rgba(15, 23, 42, 0.05);
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  --bg-elevated: #f3f4f6;
+  --bg-hover: #f2f4f6;
+  --border-subtle: #eaecef;
+  --border-strong: #d8dde3;
   --text-primary: #191f28;
   --text-secondary: #4e5968;
   --text-muted: #8b95a1;
   --accent: #3182f6;
-  --accent-soft: rgba(49, 130, 246, 0.1);
-  --success: #16a34a;
-  --danger: #e11d48;
+  --accent-soft: rgba(49, 130, 246, 0.09);
+  --success: #00b87c;
+  --danger: #f04452;
   color-scheme: light;
+}
+
+html.dark {
+  --bg-canvas: #0f1115;
+  --bg-surface: #171a21;
+  --bg-elevated: #1f242e;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f2f4f8;
+  --text-secondary: #a6b0bd;
+  --text-muted: #6b7684;
+  --accent: #3182f6;
+  --accent-soft: rgba(49, 130, 246, 0.16);
+  --success: #00b87c;
+  --danger: #f04452;
+  color-scheme: dark;
 }
 
 * {
@@ -49,7 +49,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 커스텀 스크롤바 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
